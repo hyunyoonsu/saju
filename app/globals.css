@@ -1,0 +1,171 @@
+@import 'tailwindcss';
+
+/**
+ * 프리텐다드는 여기서 @import 하지 않고 layout.tsx 의 <link> 로 불러온다.
+ * @import 'tailwindcss' 가 수백 개 규칙으로 펼쳐지므로 그 뒤에 오는 @import 는
+ * "@import 는 모든 규칙보다 앞에 와야 한다"는 CSS 규칙을 위반해 무시될 수 있다.
+ */
+
+/**
+ * 디자인 기준 (토스 톤)
+ *   · 배경은 아주 연한 회색, 카드는 흰색 — 카드에 테두리를 두르지 않고 배경 대비로만 구분한다
+ *   · 도형에 색 있는 선을 쓰지 않는다. 강조는 채움(fill)과 굵기로만 한다
+ *   · 모서리는 넉넉하게, 그림자는 거의 없이
+ *   · 점술적 장식(별·달·보라 그라데이션) 금지 — 정보 도구처럼 보이게
+ */
+@theme {
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Apple SD Gothic Neo', sans-serif;
+
+  /* 회색 계열 — 토스처럼 채도 없는 회색을 쓴다 */
+  --color-ink-900: #191f28;   /* 제목 */
+  --color-ink-700: #333d4b;   /* 본문 */
+  --color-ink-500: #6b7684;   /* 보조 설명 */
+  --color-ink-300: #b0b8c1;   /* 비활성 */
+  --color-ink-100: #f2f4f6;   /* 카드 안 구분 배경 */
+  --color-ink-50: #f9fafb;    /* 페이지 배경 */
+
+  --color-brand: #3182f6;     /* 토스 블루 계열 — 강조 1곳에만 */
+  --color-brand-dark: #1b64da;
+  --color-brand-soft: #e8f3ff;
+
+  /* 오행 색 — 채도를 낮춰 차분하게. 전통 색 대응은 유지 */
+  --color-wood: #40a86a;      /* 목 */
+  --color-fire: #e8604c;      /* 화 */
+  --color-earth: #d69e2e;     /* 토 */
+  --color-metal: #8a94a0;     /* 금 */
+  --color-water: #3182f6;     /* 수 */
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-ink-50);
+  color: var(--color-ink-700);
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 숫자가 표에서 흔들리지 않게 */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 카드 — 테두리 없이 배경과 아주 옅은 그림자로만 띄운다 */
+.card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+/* 기본 버튼 — 호버에 색·그림자·미세한 이동을 함께 준다 */
+.btn-primary {
+  background: var(--color-brand);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 14px;
+  transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-brand-dark);
+  box-shadow: 0 6px 16px rgb(49 130 246 / 0.28);
+  transform: translateY(-1px);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+.btn-primary:disabled {
+  background: var(--color-ink-300);
+  cursor: not-allowed;
+}
+
+/* 선택형 버튼(양력/음력, 성별) — 선 대신 배경으로 상태를 표현한다 */
+.chip {
+  background: var(--color-ink-100);
+  color: var(--color-ink-500);
+  font-weight: 600;
+  border-radius: 12px;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+.chip:hover:not(.chip-on) {
+  background: #e9edf2;
+  transform: translateY(-1px);
+}
+.chip-on {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-dark);
+}
+
+/* 입력 — 테두리 없이 옅은 배경, 포커스 때만 링 */
+.field {
+  background: var(--color-ink-100);
+  border-radius: 12px;
+  color: var(--color-ink-900);
+  font-weight: 500;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+  width: 100%;
+}
+.field::placeholder { color: var(--color-ink-300); font-weight: 400; }
+.field:hover:not(:disabled) { background: #eceff3; }
+.field:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--color-brand);
+}
+.field:disabled { color: var(--color-ink-300); cursor: not-allowed; }
+
+/* 해석문 마크다운 */
+.prose-saju { color: var(--color-ink-700); line-height: 1.75; }
+.prose-saju h3 {
+  color: var(--color-ink-900);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  margin: 1.75rem 0 0.5rem;
+}
+.prose-saju h3:first-child { margin-top: 0; }
+.prose-saju p { margin: 0.5rem 0; }
+.prose-saju strong { color: var(--color-ink-900); font-weight: 600; }
+.prose-saju ul { margin: 0.5rem 0; padding-left: 1.1rem; list-style: disc; }
+.prose-saju li { margin: 0.25rem 0; }
+
+/* 생성 중 커서 */
+@keyframes blink { 0%, 100% { opacity: 1 } 50% { opacity: 0 } }
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  background: var(--color-brand);
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes shimmer { 100% { transform: translateX(100%) } }
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink-100);
+  border-radius: 8px;
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary, .chip, .field { transition: none; }
+  .caret, .skeleton::after { animation: none; }
+}

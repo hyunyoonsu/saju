@@ -1,0 +1,42 @@
+{
+  "name": "saju-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "사주 계산 엔진 + GPT 해석 레이어",
+  "//main": "이 필드가 없으면 require('./saju_20260730') 가 index.js 를 못 찾는다. 지우지 말 것.",
+  "main": "index.js",
+  "//type": "\"type\": \"module\" 을 넣지 말 것 — 기존 CommonJS 파일(core/·output/·CLI)이 전부 깨진다.",
+  "scripts": {
+    "dev": "next dev",
+    "//dev:lan": "같은 와이파이의 폰에서 접속할 때. -H 0.0.0.0 이 없으면 localhost 만 듣는다.",
+    "dev:lan": "next dev -H 0.0.0.0",
+    "start:lan": "next start -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start",
+    "//start:prod": "배포용. 볼륨을 먼저 연결하고, 호스트·포트는 플랫폼이 준 값을 쓴다.",
+    "start:prod": "node scripts/link-storage.js && next start -H 0.0.0.0",
+    "test": "node test/smoke-test.js && node test/relations-test.js",
+    "test:llm": "node test/llm-interpret-test.js",
+    "test:parity": "node test/web-parity-test.js"
+  },
+  "dependencies": {
+    "next": "^16.2.12",
+    "openai": "^4.104.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-markdown": "^10.1.0"
+  },
+  "//engines": "Next 16 은 Node 20.9+ 를 요구한다. CLI 만 쓰면 18 로도 돌지만 웹앱은 안 뜬다.",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^26.1.2",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "postcss": "^8.5.25",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3"
+  }
+}
