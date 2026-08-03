@@ -21,12 +21,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-import { legacySave, PROJECT_ROOT } from './legacy';
+import { legacySave } from './legacy';
 import type { SajuInput, SajuResult, SajuSummary } from './legacy';
 
-const RESULT_DIR = path.join(PROJECT_ROOT, 'result');
-const ORIGINAL_DIR = path.join(PROJECT_ROOT, 'result_original');
-const INTERPRETATION_DIR = path.join(PROJECT_ROOT, 'interpretation');
+/**
+ * 폴더 경로는 **쓰는 쪽(output/saveResult.js)이 쓰는 값을 그대로 가져온다.**
+ * 여기서 process.cwd() 로 따로 계산하면, 실행 위치가 파일 위치와 다른 환경에서
+ * 쓰는 경로와 읽는 경로가 갈라져 "저장은 됐는데 404" 가 난다.
+ * 읽기·쓰기가 같은 출처를 보게 해서 그 가능성 자체를 없앤다.
+ */
+const RESULT_DIR = legacySave.RESULT_DIR;
+const ORIGINAL_DIR = legacySave.ORIGINAL_DIR;
+const INTERPRETATION_DIR = legacySave.INTERPRETATION_DIR;
 
 /** id 로 허용하는 문자 — 이 값이 파일 경로에 그대로 들어가므로 좁게 잠근다 */
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
@@ -137,4 +143,82 @@ export function hasInterpretation(id: string): boolean {
 
 export function hasResult(id: string): boolean {
   return isValidId(id) && fs.existsSync(paths(id).summary);
+}
+
+// ─────────────────────────────────────────────────────────
+// 목록 (관리자용)
+// ─────────────────────────────────────────────────────────
+
+export interface ResultListItem {
+  id: string;
+  name: string | null;
+  birthplace: string | null;
+  date: string | null;          // 입력 생년월일
+  time: string | null;
+  gender: string | null;
+  sajuString: string | null;
+  timeUnknown: boolean;
+  hasInterpretation: boolean;
+  savedAt: string;              // 파일 생성 시각 (ISO)
+}
+
+/**
+ * 저장된 결과 목록. 최신순.
+ *
+ * 파일명 자체가 시간순이지만(`YYYYMMDD-HHmmss_...`), CLI 가 만든 파일은
+ * `이름_생년월일시_타임스탬프` 형식이라 규칙이 다르다. 그래서 정렬은
+ * **파일 수정 시각**으로 한다 — 두 규칙이 섞여 있어도 뒤섞이지 않는다.
+ */
+export function listResults(limit = 500): ResultListItem[] {
+  let files: string[];
+  try {
+    files = fs.readdirSync(RESULT_DIR).filter((f) => f.toLowerCase().endsWith('.json'));
+  } catch {
+    return [];               // 폴더가 아직 없으면 빈 목록
+  }
+
+  const items = files.map((f) => {
+    const full = path.join(RESULT_DIR, f);
+    const id = f.replace(/\.json$/i, '');
+    let mtime = 0;
+    try { mtime = fs.statSync(full).mtimeMs; } catch { /* 무시 */ }
+
+    let s: any = null;
+    try { s = JSON.parse(fs.readFileSync(full, 'utf8')); } catch { /* 깨진 파일은 건너뛴다 */ }
+
+    return {
+      id,
+      name: s?.meta?.name ?? null,
+      birthplace: s?.meta?.birthplace ?? null,
+      date: s?.input?.date ?? null,
+      time: s?.input?.time ?? null,
+      gender: s?.input?.gender ?? null,
+      sajuString: s?.sajuString ?? null,
+      timeUnknown: !!s?.meta?.timeUnknown,
+      hasInterpretation: fs.existsSync(path.join(INTERPRETATION_DIR, `${id}.md`)),
+      savedAt: mtime ? new Date(mtime).toISOString() : '',
+      _sort: mtime
+    };
+  });
+
+  items.sort((a, b) => b._sort - a._sort);
+  return items.slice(0, limit).map(({ _sort, ...rest }) => rest);
+}
+
+/** 내려받기용 — 결과 전체를 한 덩어리로 모은다 */
+export function exportAll(): {
+  exportedAt: string;
+  count: number;
+  results: { id: string; summary: SajuSummary | null; interpretation: string | null }[];
+} {
+  const list = listResults(10000);
+  return {
+    exportedAt: new Date().toISOString(),
+    count: list.length,
+    results: list.map((it) => ({
+      id: it.id,
+      summary: loadResult(it.id),
+      interpretation: loadInterpretation(it.id)
+    }))
+  };
 }

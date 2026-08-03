@@ -311,6 +311,7 @@ npm install                    # openai SDK
 | `OPENAI_API_KEY` | (필수) | 없으면 조치 방법과 함께 즉시 실패한다 |
 | `OPENAI_MODEL` | `gpt-5.6-terra` | 사용할 모델. `llmInterpret.js` 의 `MODEL` 상수를 덮어쓴다 |
 | `OPENAI_TIMEOUT_MS` | `180000` | 추론 모델은 느릴 수 있어 넉넉히 잡았다 |
+| `ADMIN_KEY` | (없음) | `/admin` 결과 목록·내려받기. **없으면 관리자 기능이 아예 꺼진다** |
 
 CLI 플래그 (환경변수보다 우선)
 
@@ -419,6 +420,23 @@ lib/storage.ts      → output/saveResult.js 로 세 폴더에 저장
 | `POST /api/saju` | 계산 → 저장 → `{ id, summary }`. 실패 시 400 + `errors[{field, message}]` |
 | `POST /api/interpret` | `{ id }` → 해석 **SSE 스트리밍**. 끝나면 `interpretation/{id}.md` 에 저장 |
 | `GET /api/result/[id]` | 저장된 축약본 + 해석(있으면). 없는 id 는 404 |
+| `GET /api/admin/results?key=` | 저장된 결과 목록 (최신순). 인증 필요 |
+| `GET /api/admin/export?key=` | 축약본+해석을 JSON 한 파일로 내려받기. 인증 필요 |
+
+### 관리자 화면 — `/admin`
+
+저장된 결과 목록을 보고 PC 로 내려받는 화면이다. Railway 대시보드에는 파일 탐색기가 없어서,
+서버에 쌓인 결과를 확인할 방법이 필요해 만들었다.
+
+**기본은 꺼져 있다.** `ADMIN_KEY` 환경변수(16자 이상)를 설정해야 동작한다 —
+기본값을 두거나 "키 없으면 통과" 로 만들면 설정을 잊은 순간 남의 생년월일 목록이 공개된다.
+키가 없을 때 401 이 아니라 **404** 로 답하는 것도 의도다(화면의 존재 자체를 드러내지 않는다).
+
+- `?key=...` 로 들어가면 바로 목록, 없으면 화면에서 키를 입력한다
+- 키를 `localStorage` 에 저장하지 않는다 (공용 PC 에서 다음 사람이 열 수 있다)
+- 내려받기는 **축약본 + 해석문**만 담는다. 감사용 원본(`result_original`)은 용량이 몇 배라 제외 —
+  필요하면 `railway ssh` 로 직접 받는다
+- ⚠ 이 화면은 이름·생년월일을 그대로 보여 준다. 화면 공유·스크린샷 주의
 
 `/api/interpret` 의 이벤트: `delta`(조각) · `cached`(저장돼 있던 것) · `done` · `error`.
 첫 조각을 보낸 뒤에는 이미 200 이 나갔으므로 **실패도 본문 이벤트로** 전달한다 —
