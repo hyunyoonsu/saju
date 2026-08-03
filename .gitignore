@@ -1,26 +1,40 @@
 # 배포 저장소는 이 폴더가 루트다 (상위 c:\SAZU 의 다른 폴더·비밀키가 섞이지 않게).
+#
+# ⚠ 경로는 반드시 맨 앞에 / 를 붙여 **저장소 루트 기준**으로 못박을 것.
+#   `result/` 처럼 쓰면 gitignore 규칙이 모든 하위 폴더에서 매칭되어
+#   `components/result/` 까지 함께 무시된다. 실제로 그 사고가 났다 —
+#   컴포넌트 5개가 커밋에서 빠져 배포 빌드가 깨졌고, Tailwind 도 그 폴더를
+#   스캔하지 않아(gitignore 된 경로는 건너뛴다) 스타일이 전부 사라졌다.
 
-node_modules/
-.next/
-next-env.d.ts
+/node_modules/
+/.next/
+/next-env.d.ts
 *.tsbuildinfo
 
 # 비밀키 — 절대 커밋하지 않는다. 배포 환경에서는 플랫폼 환경변수로 넣는다.
-.env
-.env.*
-!.env.example
+/.env
+/.env.*
+!/.env.example
 
 # 개인 결과물 — 생년월일·해석이 들어 있다. 저장소에 올리지 않는다.
 # 배포 환경에서는 영구 볼륨에 쌓인다(scripts/link-storage.js).
 # 코드가 필요할 때 알아서 만든다(ensureDir).
-result/
-result_original/
-interpretation/
+/result/
+/result_original/
+/interpretation/
+
+# 이중 안전장치 — 저장 폴더가 어디로 옮겨지든 개인 결과가 커밋되지 않게.
+# 한 번 실제로 새어 나갔다: 상위 .env 의 SAJU_DATA_DIR=data 때문에 저장 폴더가
+# data/ 안으로 링크되면서 결과 파일 100여 개가 커밋에 들어갔다.
+# (지금은 scripts/link-storage.js 가 프로젝트 안 경로를 거부한다.)
+**/result/*.json
+**/result_original/*.json
+**/interpretation/*.md
 
 # ⚠ data/ 는 커밋해야 한다. 절기·음력 JSON 이 없으면 엔진이 아예 뜨지 않는다(fail-fast).
 #   상위 폴더 .gitignore 에 data/ 규칙이 있어 예외를 걸어 두었으니 지우지 말 것.
-!data/
-!data/**
+!/data/
+!/data/**
 
 .DS_Store
 Thumbs.db

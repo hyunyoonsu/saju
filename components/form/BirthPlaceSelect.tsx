@@ -63,34 +63,34 @@ export function BirthPlaceSelect({
                     key={c.name}
                     type="button"
                     onClick={() => pick(c.name)}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[15px] transition-colors hover:bg-[--color-ink-100]"
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[15px] transition-colors hover:bg-ink-100"
                   >
-                    <span className="font-medium text-[--color-ink-900]">{c.name}</span>
-                    <span className="tnum text-[13px] text-[--color-ink-300]">{c.longitude.toFixed(4)}°</span>
+                    <span className="font-medium text-ink-900">{c.name}</span>
+                    <span className="tnum text-[13px] text-ink-300">{c.longitude.toFixed(4)}°</span>
                   </button>
                 ))
               ) : (
-                <p className="px-3 py-4 text-[14px] text-[--color-ink-500]">
+                <p className="px-3 py-4 text-[14px] text-ink-500">
                   목록에 없는 도시입니다. 가까운 도시를 골라 주세요.
                 </p>
               )
             ) : (
               groups.map((g) => (
                 <div key={g.region} className="mb-1">
-                  <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-[--color-ink-300]">{g.region}</p>
+                  <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink-300">{g.region}</p>
                   {g.cities.map((c) => (
                     <button
                       key={c.name}
                       type="button"
                       onClick={() => pick(c.name)}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[15px] transition-colors hover:bg-[--color-ink-100] ${
-                        c.name === value ? 'bg-[--color-brand-soft]' : ''
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[15px] transition-colors hover:bg-ink-100 ${
+                        c.name === value ? 'bg-brand-soft' : ''
                       }`}
                     >
-                      <span className={c.name === value ? 'font-semibold text-[--color-brand-dark]' : 'font-medium text-[--color-ink-900]'}>
+                      <span className={c.name === value ? 'font-semibold text-brand-dark' : 'font-medium text-ink-900'}>
                         {c.name}
                       </span>
-                      <span className="tnum text-[13px] text-[--color-ink-300]">{c.longitude.toFixed(4)}°</span>
+                      <span className="tnum text-[13px] text-ink-300">{c.longitude.toFixed(4)}°</span>
                     </button>
                   ))}
                 </div>

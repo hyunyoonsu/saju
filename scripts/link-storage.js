@@ -9,9 +9,9 @@
  *   **기존 저장 코드(output/saveResult.js)를 고치지 않아도** 볼륨에 쓰인다.
  *
  * [사용법]
- *   SAJU_DATA_DIR=/data npm start
+ *   SAJU_STORAGE_DIR=/data npm start
  *     → /data/result 등을 만들고 ./result 를 그쪽으로 링크한다.
- *   SAJU_DATA_DIR 이 없으면 아무것도 하지 않는다(로컬 개발은 그대로 프로젝트 폴더에 저장).
+ *   SAJU_STORAGE_DIR 이 없으면 아무것도 하지 않는다(로컬 개발은 그대로 프로젝트 폴더에 저장).
  *
  * [안전장치]
  *   이미 파일이 들어 있는 실제 폴더는 건드리지 않는다 — 링크로 바꾸면서 기존 결과를
@@ -25,7 +25,7 @@ const path = require('path');
 
 const FOLDERS = ['result', 'result_original', 'interpretation'];
 const ROOT = path.join(__dirname, '..');
-const DATA_DIR = process.env.SAJU_DATA_DIR;
+const DATA_DIR = process.env.SAJU_STORAGE_DIR;
 
 function log(msg) {
   console.error('[link-storage] ' + msg);
@@ -60,8 +60,28 @@ function probeLink(dir) {
 
 function main() {
   if (!DATA_DIR) {
-    log('SAJU_DATA_DIR 이 없어 건너뜁니다 (로컬 개발 모드 — 프로젝트 폴더에 저장).');
+    log('SAJU_STORAGE_DIR 이 없어 건너뜁니다 (로컬 개발 모드 — 프로젝트 폴더에 저장).');
     return;
+  }
+
+  /**
+   * 볼륨 경로가 프로젝트 안이면 거부한다.
+   *
+   * 실제로 사고가 났다 — 상위 .env 에 다른 프로젝트가 쓰는 `SAJU_DATA_DIR=data` 가 있어서
+   * 저장 폴더 세 개가 `<프로젝트>/data/` 안으로 링크됐고, data/ 는 커밋 대상이라
+   * **개인 결과 파일이 저장소에 올라갔다.** 볼륨은 프로젝트 밖의 절대경로여야 한다
+   * (Railway·Render 의 마운트 경로는 `/data` 처럼 루트 기준이다).
+   * 그래서 환경변수 이름도 SAJU_STORAGE_DIR 로 바꿔 이름 충돌을 없앴다.
+   */
+  const resolved = path.resolve(DATA_DIR);
+  const rel = path.relative(path.resolve(ROOT), resolved);
+  if (!rel.startsWith('..') && !path.isAbsolute(rel)) {
+    throw new Error(
+      `SAJU_STORAGE_DIR 이 프로젝트 안을 가리킵니다: ${resolved}\n` +
+      '  볼륨은 프로젝트 밖의 절대경로여야 합니다 (예: /data).\n' +
+      '  프로젝트 안으로 링크하면 개인 결과 파일이 저장소에 커밋될 수 있습니다.\n' +
+      '  파일은 아직 하나도 옮기지 않았습니다.'
+    );
   }
 
   if (!fs.existsSync(DATA_DIR)) {
@@ -73,7 +93,7 @@ function main() {
     throw new Error(
       `이 환경에서는 폴더 링크를 만들 수 없습니다 (${DATA_DIR}).\n` +
       '  · Linux(Railway·Render)에서는 정상 동작합니다.\n' +
-      '  · Windows 로컬에서 시험하려면 개발자 모드를 켜거나, SAJU_DATA_DIR 없이 실행하세요.\n' +
+      '  · Windows 로컬에서 시험하려면 개발자 모드를 켜거나, SAJU_STORAGE_DIR 없이 실행하세요.\n' +
       '  파일은 아직 하나도 옮기지 않았습니다.'
     );
   }
@@ -115,6 +135,6 @@ try {
 } catch (err) {
   // 연결 실패는 치명적이다 — 그대로 뜨면 결과가 컨테이너 재시작마다 사라진다.
   console.error('[link-storage] 실패: ' + err.message);
-  console.error('  → 볼륨 마운트 경로와 SAJU_DATA_DIR 이 일치하는지 확인하세요.');
+  console.error('  → 볼륨 마운트 경로와 SAJU_STORAGE_DIR 이 일치하는지 확인하세요.');
   process.exit(1);
 }

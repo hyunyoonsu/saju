@@ -6,15 +6,15 @@
 export function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
     <div className="mb-2 flex items-baseline justify-between">
-      <span className="text-[15px] font-semibold text-[--color-ink-900]">{children}</span>
-      {hint ? <span className="text-[13px] text-[--color-ink-500]">{hint}</span> : null}
+      <span className="text-[15px] font-semibold text-ink-900">{children}</span>
+      {hint ? <span className="text-[13px] text-ink-500">{hint}</span> : null}
     </div>
   );
 }
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="mt-1.5 text-[13px] font-medium text-[--color-fire]">{message}</p>;
+  return <p className="mt-1.5 text-[13px] font-medium text-fire">{message}</p>;
 }
 
 export function FieldGroup({ children }: { children: React.ReactNode }) {
@@ -67,11 +67,11 @@ export function Check({
       role="checkbox"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center gap-3 rounded-xl px-1 py-2 text-left transition-colors hover:bg-[--color-ink-100]"
+      className="flex w-full items-center gap-3 rounded-xl px-1 py-2 text-left transition-colors hover:bg-ink-100"
     >
       <span
         className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] transition-colors ${
-          checked ? 'bg-[--color-brand]' : 'bg-[--color-ink-100]'
+          checked ? 'bg-brand' : 'bg-ink-100'
         }`}
       >
         {checked ? (
@@ -81,9 +81,9 @@ export function Check({
         ) : null}
       </span>
       <span>
-        <span className="block text-[15px] font-medium text-[--color-ink-900]">{label}</span>
+        <span className="block text-[15px] font-medium text-ink-900">{label}</span>
         {description ? (
-          <span className="block text-[13px] text-[--color-ink-500]">{description}</span>
+          <span className="block text-[13px] text-ink-500">{description}</span>
         ) : null}
       </span>
     </button>

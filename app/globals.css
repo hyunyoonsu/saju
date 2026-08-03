@@ -1,6 +1,17 @@
 @import 'tailwindcss';
 
 /**
+ * ⚠ 스캔 범위를 반드시 명시할 것.
+ *
+ * Tailwind v4 는 이 CSS 파일이 있는 폴더를 기준으로 소스를 자동 탐색한다.
+ * 이 파일이 app/ 안에 있어서 **components/ 를 스캔하지 않았고**, 그 결과 컴포넌트에 쓴
+ * 클래스(grid-cols-4 · flex-wrap · gap-* …)가 전부 생성되지 않아 화면이 무너졌다.
+ * 새 폴더에 컴포넌트를 만들면 여기에 @source 를 추가할 것.
+ */
+@source "../app/**/*.{ts,tsx}";
+@source "../components/**/*.{ts,tsx}";
+
+/**
  * 프리텐다드는 여기서 @import 하지 않고 layout.tsx 의 <link> 로 불러온다.
  * @import 'tailwindcss' 가 수백 개 규칙으로 펼쳐지므로 그 뒤에 오는 @import 는
  * "@import 는 모든 규칙보다 앞에 와야 한다"는 CSS 규칙을 위반해 무시될 수 있다.

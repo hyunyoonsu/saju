@@ -61,7 +61,7 @@ export function BirthTimeInput({
       </div>
 
       {off ? (
-        <p className="mt-1 rounded-xl bg-[--color-ink-100] px-3 py-2.5 text-[13px] leading-relaxed text-[--color-ink-500]">
+        <p className="mt-1 rounded-xl bg-ink-100 px-3 py-2.5 text-[13px] leading-relaxed text-ink-500">
           시각을 모르면 정오(12:00)로 가정해 계산합니다. 시주와 시주가 관여하는 지표
           (지장간·십이운성·신살 일부)는 <span className="font-semibold">근거가 없으니</span> 참고만 하세요.
           자정 무렵 출생이면 일주도 달라질 수 있습니다.

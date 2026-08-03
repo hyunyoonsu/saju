@@ -103,8 +103,8 @@ export default function Home() {
   return (
     <main>
       <header className="mb-7 px-1">
-        <h1 className="text-[26px] font-bold leading-tight text-[--color-ink-900]">사주 계산</h1>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-[--color-ink-500]">
+        <h1 className="text-[26px] font-bold leading-tight text-ink-900">사주 계산</h1>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-ink-500">
           생년월일시로 사주팔자와 형충회합·대운을 계산하고,
           <br />그 결과를 근거로 해석을 만들어 드립니다.
         </p>
@@ -120,7 +120,7 @@ export default function Home() {
             maxLength={50}
             onChange={(e) => setName(e.target.value)}
           />
-          <p className="mt-1.5 text-[13px] text-[--color-ink-500]">
+          <p className="mt-1.5 text-[13px] text-ink-500">
             해석에는 쓰이지 않고, 해석을 만들 때 외부로 전송되지도 않습니다.
           </p>
         </FieldGroup>
@@ -131,15 +131,15 @@ export default function Home() {
         <BirthPlaceSelect value={birthplace} onChange={setBirthplace} errors={errors} />
 
         {/* ── 고급 옵션 ── */}
-        <div className="mb-6 rounded-2xl bg-[--color-ink-50] p-3">
+        <div className="mb-6 rounded-2xl bg-ink-50 p-3">
           <button
             type="button"
             onClick={() => setShowAdvanced((v) => !v)}
-            className="flex w-full items-center justify-between rounded-xl px-1 py-1.5 text-left transition-colors hover:bg-[--color-ink-100]"
+            className="flex w-full items-center justify-between rounded-xl px-1 py-1.5 text-left transition-colors hover:bg-ink-100"
             aria-expanded={showAdvanced}
           >
-            <span className="text-[14px] font-semibold text-[--color-ink-700]">고급 옵션</span>
-            <span className="text-[13px] text-[--color-ink-500]">
+            <span className="text-[14px] font-semibold text-ink-700">고급 옵션</span>
+            <span className="text-[13px] text-ink-500">
               {showAdvanced ? '접기' : '기본값 사용 중'}
             </span>
           </button>
@@ -164,7 +164,7 @@ export default function Home() {
                 label="야자시 적용"
                 description="23시 이후를 다음 날로 봅니다. 기본은 조자시(자정 기준)"
               />
-              <p className="mt-2 px-1 text-[13px] leading-relaxed text-[--color-ink-500]">
+              <p className="mt-2 px-1 text-[13px] leading-relaxed text-ink-500">
                 무엇인지 모르시면 그대로 두세요. 기본값이 가장 널리 쓰이는 설정입니다.
               </p>
             </div>
@@ -178,7 +178,7 @@ export default function Home() {
         </button>
       </form>
 
-      <p className="mt-5 px-2 text-[13px] leading-relaxed text-[--color-ink-500]">
+      <p className="mt-5 px-2 text-[13px] leading-relaxed text-ink-500">
         계산은 이 서버 안에서 이뤄지고, 해석 단계에서만 계산된 지표가 OpenAI 로 전송됩니다.
         이름은 전송되지 않습니다.
       </p>
