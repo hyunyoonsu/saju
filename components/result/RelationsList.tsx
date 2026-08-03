@@ -15,25 +15,16 @@ import { useState } from 'react';
  * transformNote(오미합 → 화/토 이설 등)는 본문에 * 를 달고 아래 각주로 모은다.
  */
 
-interface Entry {
-  type?: string;
-  name?: string;
-  alias?: string;
-  pair?: string[];
-  members?: string[];
-  missing?: string[];
-  group?: string;
-  element?: string;
-  centerBranch?: string;
-  valid?: boolean;
-  complete?: boolean;
-  hasCenter?: boolean;
-  adjacent?: boolean | null;
-  transform?: string;
-  transformNote?: string;
-  contested?: boolean;
-  pillarNames?: string[];
-}
+import {
+  BRANCH_RELATION_KINDS,
+  STEM_RELATION_KINDS,
+  EXCLUDED_RELATION_KINDS,
+  type RelationEntry,
+  type SajuSummary
+} from '@/lib/sajuSummary';
+
+/** 표시용 별칭 — 타입 정의는 lib/sajuSummary.ts 한 곳에만 둔다 */
+type Entry = RelationEntry;
 
 /** 한 줄 라벨 만들기 — 관계 종류마다 이름이 붙는 방식이 다르다 */
 function labelOf(kind: string, e: Entry): string {
@@ -88,15 +79,12 @@ function Group({ title, children, note }: { title: string; children: React.React
   );
 }
 
-const BRANCH_KINDS = ['육합', '삼합', '방합', '충', '형'] as const;
-const STEM_KINDS = ['천간합', '천간충'] as const;
-
-export function RelationsList({ summary }: { summary: any }) {
+export function RelationsList({ summary }: { summary: SajuSummary }) {
   const [showPending, setShowPending] = useState(false);
-  const rel = summary?.relations ?? {};
-  const counts = rel.summary ?? {};
+  const rel = summary.relations;
+  const counts = rel.summary;
   const gongmang = rel['공망'];
-  const sinsal: { name: string; nature: string; pillar: string; alias?: string }[] = summary?.sinsal ?? [];
+  const sinsal = summary.sinsal;
 
   // 각주 수집
   const footnotes: string[] = [];
@@ -112,19 +100,19 @@ export function RelationsList({ summary }: { summary: any }) {
   const established: { kind: string; e: Entry }[] = [];
   const pending: { kind: string; e: Entry }[] = [];
 
-  for (const kind of BRANCH_KINDS) {
-    for (const e of (rel[kind] ?? []) as Entry[]) {
+  for (const kind of BRANCH_RELATION_KINDS) {
+    for (const e of rel[kind] ?? []) {
       (e.valid === false ? pending : established).push({ kind, e });
     }
   }
-  for (const kind of STEM_KINDS) {
-    for (const e of (rel[kind] ?? []) as Entry[]) established.push({ kind, e });
+  for (const kind of STEM_RELATION_KINDS) {
+    for (const e of rel[kind] ?? []) established.push({ kind, e });
   }
 
   // 파·해 — 배열에는 있으나 집계에서 빠진 것
   const excluded: { kind: string; e: Entry }[] = [];
-  for (const kind of ['파', '해'] as const) {
-    for (const e of (rel[kind] ?? []) as Entry[]) excluded.push({ kind, e });
+  for (const kind of EXCLUDED_RELATION_KINDS) {
+    for (const e of rel[kind] ?? []) excluded.push({ kind, e });
   }
 
   return (

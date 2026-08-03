@@ -11,16 +11,11 @@
  * 언제 지나가느냐뿐이다.
  */
 
-interface Cycle {
-  range: string;
-  dates: string;
-  ganji: string;
-  tenGod?: string;
-}
+import type { SajuSummary } from '@/lib/sajuSummary';
 
-export function LuckTimeline({ summary }: { summary: any }) {
-  const luck = summary?.luck ?? {};
-  const cycles: Cycle[] = luck.cycles ?? [];
+export function LuckTimeline({ summary }: { summary: SajuSummary }) {
+  const luck = summary.luck;
+  const cycles = luck.cycles;
   const current = luck.current;
 
   // 현재 대운 판별 — 날짜 범위 문자열이 같은 것을 현재로 본다(연도 재계산 금지)

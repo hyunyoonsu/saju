@@ -258,5 +258,14 @@ module.exports = {
   resolveSummary,
   buildMessages,
   MODEL,
-  PROMPT_PATH
+  PROMPT_PATH,
+
+  // 웹의 스트리밍 경로(lib/interpretStream.ts)가 그대로 재사용한다.
+  // 스트리밍은 SDK 호출 형태가 달라 이 파일에 넣지 못했지만, **재시도 판단과
+  // 에러 문구는 두 벌이 되면 안 된다** — 실제로 한동안 웹에만 재시도가 없어서
+  // OpenAI 가 붐빌 때(429) 웹은 즉시 실패하고 CLI 는 성공하는 차이가 있었다.
+  isRetryable,
+  friendlyError,
+  MAX_RETRIES,
+  TIMEOUT_MS
 };

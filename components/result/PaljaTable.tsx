@@ -12,6 +12,8 @@
  * 표시가 없으면 사실로 읽힌다.
  */
 
+import type { HiddenStem, SajuSummary } from '@/lib/sajuSummary';
+
 const ELEMENT_COLOR: Record<string, string> = {
   목: 'var(--color-wood)',
   화: 'var(--color-fire)',
@@ -34,15 +36,15 @@ const COLUMNS = [
   { key: 'time', label: '시주' }
 ] as const;
 
-export function PaljaTable({ summary }: { summary: any }) {
-  const timeUnknown = !!summary?.meta?.timeUnknown;
-  const pillars = summary?.pillars ?? {};
+export function PaljaTable({ summary }: { summary: SajuSummary }) {
+  const timeUnknown = summary.meta.timeUnknown;
+  const pillars = summary.pillars;   // 기둥은 없을 수 있어 Partial — 아래에서 개별 확인
 
   return (
     <section className="card">
       <div className="mb-4 flex items-baseline justify-between">
         <h2 className="text-[17px] font-bold text-ink-900">사주팔자</h2>
-        <span className="text-[13px] text-ink-500">{summary?.sajuString}</span>
+        <span className="text-[13px] text-ink-500">{summary.sajuString}</span>
       </div>
 
       <div className="-mx-1 overflow-x-auto">
@@ -86,7 +88,7 @@ export function PaljaTable({ summary }: { summary: any }) {
 
                 {/* 지장간 — 글자와 십신을 좌우로 갈라 네 기둥의 줄이 서로 맞게 한다 */}
                 <div className="mt-2 space-y-0.5">
-                  {(p.hiddenStems ?? []).map((h: any, i: number) => (
+                  {p.hiddenStems.map((h: HiddenStem, i: number) => (
                     <p key={i} className="flex items-baseline justify-center gap-1 text-[11px] leading-snug">
                       <span className="font-medium text-ink-700">{parse(h.stem).name}</span>
                       <span className="text-ink-300">{h.tenGod}</span>
@@ -124,7 +126,7 @@ export function PaljaTable({ summary }: { summary: any }) {
         </p>
       ) : null}
 
-      {summary?.trueSolarTimeNote ? (
+      {summary.trueSolarTimeNote ? (
         <p className="mt-2 px-1 text-[12px] leading-relaxed text-ink-500">
           {summary.trueSolarTimeNote}
         </p>

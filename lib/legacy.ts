@@ -50,12 +50,13 @@ export interface SajuInput {
 /** calculateSaju() 반환값 — 화면에서 쓰지 않는 감사용 필드가 많아 느슨하게 둔다 */
 export type SajuResult = Record<string, any> & { error?: string };
 
-/** toLlmSummary() 축약본 — 화면과 LLM 이 공유하는 유일한 근거 */
-export type SajuSummary = Record<string, any> & {
-  meta: { name: string | null; birthplace: string | null; timeUnknown: boolean };
-  sajuString: string;
-  pillars: Record<string, any>;
-};
+/**
+ * toLlmSummary() 축약본 — 화면과 LLM 이 공유하는 유일한 근거.
+ * 실제 구조는 `lib/sajuSummary.ts` 에 정의돼 있다. 여기서 다시 내보내
+ * 기존 `import { SajuSummary } from './legacy'` 들이 그대로 동작하게 한다.
+ */
+import type { SajuSummary } from './sajuSummary';
+export type { SajuSummary };
 
 interface LegacyIndex {
   init(opts?: { basePath?: string }): Promise<any>;
@@ -85,7 +86,17 @@ interface LegacyLlmInterpret {
   ): Promise<{ text: string; model: string; usage: any; finishReason: string | null; elapsedMs: number; attempts: number }>;
   loadSystemPrompt(): string;
   stripPersonalFields(summary: SajuSummary): SajuSummary;
+  buildMessages(
+    summary: SajuSummary,
+    systemPrompt?: string
+  ): { role: 'system' | 'user'; content: string }[];
   MODEL: string;
+
+  // 웹의 스트리밍 경로가 재사용한다 — 재시도 정책과 에러 문구를 두 벌 두지 않기 위해
+  isRetryable(err: unknown): boolean;
+  friendlyError(err: unknown, attempts: number): Error;
+  MAX_RETRIES: number;
+  TIMEOUT_MS: number;
 }
 
 /**

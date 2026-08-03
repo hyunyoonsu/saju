@@ -9,6 +9,8 @@
  * 상태가 된다(README 화면 ⊇ 축약본 불변식).
  */
 
+import type { SajuSummary } from '@/lib/sajuSummary';
+
 const ORDER = ['목', '화', '토', '금', '수'] as const;
 
 const COLOR: Record<string, string> = {
@@ -19,14 +21,15 @@ const COLOR: Record<string, string> = {
   수: 'var(--color-water)'
 };
 
-export function FiveElements({ summary }: { summary: any }) {
-  const fe = summary?.fiveElements ?? {};
-  const pct: Record<string, number> = fe.percentages ?? {};
+export function FiveElements({ summary }: { summary: SajuSummary }) {
+  // 타입이 존재를 보장하므로 `?? {}` 같은 방어 코드를 두지 않는다.
+  // 파일이 깨져 있으면 결과 페이지가 그 전에 404 로 걸러 낸다(loadResult → notFound).
+  const fe = summary.fiveElements;
+  const pct = fe.percentages;
   const max = Math.max(1, ...ORDER.map((k) => pct[k] ?? 0));
 
-  const tenGods = summary?.tenGods ?? {};
-  const dist: Record<string, number> = tenGods.distribution ?? {};
-  const absent: string[] = tenGods.absent ?? [];
+  const dist = summary.tenGods.distribution;
+  const absent = summary.tenGods.absent;
 
   return (
     <section className="card">
