@@ -6,6 +6,7 @@ import { PaljaTable } from '@/components/result/PaljaTable';
 import { FiveElements } from '@/components/result/FiveElements';
 import { RelationsList } from '@/components/result/RelationsList';
 import { LuckTimeline } from '@/components/result/LuckTimeline';
+import { DetailToggle } from '@/components/result/DetailToggle';
 import { Interpretation } from '@/components/result/Interpretation';
 
 /**
@@ -38,6 +39,14 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
     (input.isLeapMonth ? ' (윤달)' : '') +
     ` · ${input.time ?? ''}`;
 
+  // 접혀 있을 때도 안에 무엇이 있는지 알 수 있게 요약 한 줄을 만든다.
+  // "펼쳐 보기 전까지 무엇이 숨어 있는지 모르는" 상태를 만들지 않는다.
+  const c = summary.relations.summary;
+  const relCount = (c['합'] ?? 0) + (c['충'] ?? 0) + (c['형'] ?? 0) + (c['공망'] ?? 0);
+  const detailLabel =
+    `형충회합 ${relCount}건 · 대운 ${summary.luck.cycles.length}구간` +
+    (summary.luck.current ? ` (현재 ${summary.luck.current.ganji})` : '');
+
   return (
     <main>
       <header className="mb-5 px-1">
@@ -63,11 +72,20 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         ) : null}
       </header>
 
+      {/*
+        사주팔자·오행 분포는 항상 보여 주고, 관계·대운은 접어 둔다.
+        용어와 숫자가 빽빽한 표가 먼저 나오면 처음 보는 사람이 벽을 느낀다.
+        지표를 없앤 것이 아니라 접은 것이므로 "화면 ⊇ 축약본" 불변식은 그대로다.
+      */}
       <div className="space-y-3">
         <PaljaTable summary={summary} />
         <FiveElements summary={summary} />
-        <RelationsList summary={summary} />
-        <LuckTimeline summary={summary} />
+
+        <DetailToggle summaryLabel={detailLabel}>
+          <RelationsList summary={summary} />
+          <LuckTimeline summary={summary} />
+        </DetailToggle>
+
         <Interpretation id={id} initialText={saved} />
       </div>
 

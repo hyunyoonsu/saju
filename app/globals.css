@@ -135,15 +135,34 @@ body {
 }
 .field:disabled { color: var(--color-ink-300); cursor: not-allowed; }
 
-/* 해석문 마크다운 */
+/**
+ * 해석문 마크다운
+ *
+ * ⚠ 제목 수준을 하나로 가정하지 말 것. 프롬프트에 `###` 을 지정해 두었지만
+ * 모델이 실행마다 `##` 로 바꿔 내보내는 경우가 실제로 있었다(그때 제목이
+ * 본문과 구분되지 않았다). h1~h4 를 모두 같은 모양으로 받아 흔들려도 깨지지 않게 한다.
+ */
 .prose-saju { color: var(--color-ink-700); line-height: 1.75; }
-.prose-saju h3 {
+.prose-saju h1,
+.prose-saju h2,
+.prose-saju h3,
+.prose-saju h4 {
   color: var(--color-ink-900);
   font-size: 1.0625rem;
   font-weight: 700;
   margin: 1.75rem 0 0.5rem;
 }
-.prose-saju h3:first-child { margin-top: 0; }
+.prose-saju h1:first-child,
+.prose-saju h2:first-child,
+.prose-saju h3:first-child,
+.prose-saju h4:first-child { margin-top: 0; }
+
+/* `**8. 미래 대운**` 처럼 굵게만 쓴 줄도 제목처럼 띄워 준다 */
+.prose-saju p > strong:only-child {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--color-ink-900);
+}
 .prose-saju p { margin: 0.5rem 0; }
 .prose-saju strong { color: var(--color-ink-900); font-weight: 600; }
 .prose-saju ul { margin: 0.5rem 0; padding-left: 1.1rem; list-style: disc; }
