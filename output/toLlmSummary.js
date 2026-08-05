@@ -35,7 +35,8 @@
     '길흉 해석, 성격/직업/재물 등 판단은 이 데이터를 근거로 직접 수행하라. ' +
     'relations.summary 는 합·충·형·공망 4개만 집계한다 — 파와 해, 그리고 valid:false 인 ' +
     '가합·미성립은 유파 편차가 있어 집계에서만 뺀 것이고 항목 자체는 배열에 그대로 있으니, ' +
-    '없는 것으로 취급하지 말고 missing 글자는 대운·세운 참고용으로 읽어라.';
+    '없는 것으로 취급하지 말고 missing 글자는 대운·세운 참고용으로 읽어라. ' +
+    'fiveElements.percentages 는 천간·지지 표면 글자만 집계한 값이며 지장간은 포함하지 않는다.';
 
   var pad2 = function (n) { return String(n).padStart(2, '0'); };
   var hhmm = function (h, m) { return pad2(h) + ':' + pad2(m); };

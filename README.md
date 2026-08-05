@@ -680,6 +680,12 @@ http 라서 카톡 인앱 브라우저가 경고를 띄울 수 있다. Windows �
 | 진태양시 시지 변화 | `시지 판정` 줄. **`toLlmSummary.buildTrueSolarNote()` 를 직접 호출**해 축약본의 `trueSolarTimeNote` 와 한 글자도 다르지 않게 한다 — 판정을 두 벌 두지 않는다(위 4번 규칙) |
 | `luck.cycles[].tenGod` | 대운 표 각 줄 끝에 십신. `current` 는 머리말에 `천간 십신 정인` |
 | 파·해·미성립이 `summary` 에서 빠진 이유 | 리포트는 요약 줄 아래 한 줄로, 축약본은 **`_designNote` 뒷문장**으로 전달. 이건 계산 근거가 아니라 오독 방지 지침이라 새 필드로 빼지 않는다 |
+| `fiveElements.percentages` 가 겉오행만 센 값이라는 것 | 위와 같은 방식 — 리포트(`report.js` 3번 오행 섹션)·웹(`FiveElements.tsx` 막대 아래)에 각각 한 줄, 축약본은 **`_designNote` 마지막 문장**. 해석문은 지장간까지 보고 "토 0%지만 통근했다"고 쓰는데, 화면에는 `토 0%` 와 지장간이 따로 떨어져 있어 안내가 없으면 해석이 화면과 싸우는 것처럼 보인다 |
+
+두 번째 줄은 **`_designNote` 는 사실만, 프롬프트는 지시** 로 갈라 둔다.
+축약본에는 "지장간은 포함하지 않는다"는 성질만 싣고, 그래서 어떻게 판단하라는
+지침(득지와 어긋나면 통근 우선)은 `prompts/interpret-system.md` 의 신강신약 절에 있다 —
+같은 문장을 두 곳에 복사하면 프롬프트만 고쳐도 동작이 안 바뀌는 지점이 생긴다(작업규칙 7번).
 
 ---
 
@@ -723,6 +729,7 @@ solarTerm     sajuYear, monthOrder, term
 trueSolarTimeNote   진태양시 보정이 시지를 바꿨는지 한 줄 요약
 _designNote         해석은 상위 계층이 수행하라는 고정 문구
                     + summary 가 합·충·형·공망 4개만 세는 이유(파·해·미성립 제외)
+                    + fiveElements.percentages 는 겉오행만 집계한다는 사실(지장간 제외)
 ```
 
 축약본에서 제거되는 것: 숫자 인덱스(stem/branch), `correction` 세부 수치, `utcInstant`,

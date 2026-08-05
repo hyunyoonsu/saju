@@ -7,6 +7,11 @@
  * 없는 십신(`tenGods.absent`)을 반드시 함께 보여 준다 — 프롬프트가 해석에
  * 반영하도록 지시하는 항목이라, 화면에 없으면 "화면에 없는 근거를 인용"하는
  * 상태가 된다(README 화면 ⊇ 축약본 불변식).
+ *
+ * 막대 아래 한 줄은 percentages 가 겉오행만 센다는 안내다. 해석문은 지장간까지
+ * 보고 "0%지만 통근했다"고 쓰는데, 그 근거가 이 카드가 아니라 팔자표에 있어
+ * 안내가 없으면 화면과 해석이 어긋나 보인다. 파·해 집계 제외 안내(report.js)와
+ * 같은 취지이며, 판정이 아니라 오독 방지 문구라 새 필드로 빼지 않는다.
  */
 
 import type { SajuSummary } from '@/lib/sajuSummary';
@@ -72,6 +77,10 @@ export function FiveElements({ summary }: { summary: SajuSummary }) {
           );
         })}
       </div>
+
+      <p className="mt-3 text-[12px] leading-relaxed text-ink-500">
+        천간·지지에 드러난 글자만 집계합니다 — 0%라도 그 오행이 팔자표의 지장간에 있을 수 있습니다.
+      </p>
 
       {/* 십신 분포 */}
       <div className="mt-6 border-t border-ink-100 pt-5">

@@ -111,6 +111,7 @@ function renderReport(r, opts = {}) {
     console.log(`  ${el}  ${pad(fe.distribution[el] + '점', 5)} ${pad(pct + '%', 6)} ${'█'.repeat(Math.round(pct / 2))}`);
   });
   console.log(`  최강 ${fe.strongest} / 최약 ${fe.weakest} / 균형도 ${fe.balance}점`);
+  console.log(`  (천간·지지에 드러난 글자만 집계합니다 — 0%라도 그 오행이 위 지장간에 있을 수 있습니다)`);
   if (TU) console.log(`  ${WARN} 시주 3점이 가정값에 기반합니다.`);
 
   // ── 4. 관계 ─────────────────────────────────────────────
