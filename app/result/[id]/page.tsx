@@ -7,14 +7,16 @@ import { FiveElements } from '@/components/result/FiveElements';
 import { RelationsList } from '@/components/result/RelationsList';
 import { LuckTimeline } from '@/components/result/LuckTimeline';
 import { DetailToggle } from '@/components/result/DetailToggle';
-import { Interpretation } from '@/components/result/Interpretation';
+import { ResultBody } from '@/components/result/ResultBody';
 
 /**
  * 결과 화면
  *
  * [로딩 순서가 이 화면의 설계다]
  *   계산 결과(팔자·오행·관계·대운)는 **서버에서 이미 읽어** 첫 페인트에 다 들어간다.
- *   해석만 클라이언트에서 스트리밍으로 채운다. 전체를 로딩 화면으로 막지 않는다.
+ *   해석만 클라이언트에서 채운다. 전체를 로딩 화면으로 막지 않는다 —
+ *   생성 중에는 지표 **위**에 배너가 뜰 뿐이고 지표는 그대로 읽을 수 있다.
+ *   지표 카드는 여기(서버)에서 만들어 ResultBody 에 children 으로 넘긴다.
  *
  * [렌더링 근거]
  *   축약본(result/)만 쓴다. result_original 의 감사용 필드는 화면에 올리지 않는다 —
@@ -77,7 +79,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         용어와 숫자가 빽빽한 표가 먼저 나오면 처음 보는 사람이 벽을 느낀다.
         지표를 없앤 것이 아니라 접은 것이므로 "화면 ⊇ 축약본" 불변식은 그대로다.
       */}
-      <div className="space-y-3">
+      <ResultBody id={id} initialText={saved}>
         <PaljaTable summary={summary} />
         <FiveElements summary={summary} />
 
@@ -85,9 +87,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
           <RelationsList summary={summary} />
           <LuckTimeline summary={summary} />
         </DetailToggle>
-
-        <Interpretation id={id} initialText={saved} />
-      </div>
+      </ResultBody>
 
       <p className="mt-5 px-2 text-[12px] leading-relaxed text-ink-500">
         이 링크를 알고 있으면 결과를 다시 볼 수 있습니다. 계산 결과와 해석은 서버에 저장됩니다.
