@@ -205,11 +205,17 @@ export function listResults(limit = 500): ResultListItem[] {
   return items.slice(0, limit).map(({ _sort, ...rest }) => rest);
 }
 
-/** 내려받기용 — 결과 전체를 한 덩어리로 모은다 */
+/**
+ * 내려받기용 — 축약본만 모은다 (JSON)
+ *
+ * 해석문은 여기 넣지 않는다. 마크다운 본문이 JSON 문자열 안에 `\n` 으로 들어가면
+ * 메모장에서 한 줄로 뭉쳐 읽을 수가 없다. 해석은 `exportInterpretations()` 로
+ * 따로 뽑아 txt 로 내려받는다.
+ */
 export function exportAll(): {
   exportedAt: string;
   count: number;
-  results: { id: string; summary: SajuSummary | null; interpretation: string | null }[];
+  results: { id: string; summary: SajuSummary | null }[];
 } {
   const list = listResults(10000);
   return {
@@ -217,8 +223,36 @@ export function exportAll(): {
     count: list.length,
     results: list.map((it) => ({
       id: it.id,
-      summary: loadResult(it.id),
-      interpretation: loadInterpretation(it.id)
+      summary: loadResult(it.id)
     }))
   };
+}
+
+/** 내려받기용 한 건 — 해석문 + 그것이 누구 것인지 알 만큼의 정보 */
+export interface InterpretationExportItem {
+  id: string;
+  name: string | null;
+  birthplace: string | null;
+  date: string | null;
+  time: string | null;
+  gender: string | null;
+  sajuString: string | null;
+  timeUnknown: boolean;
+  /** 저장된 마크다운 원문. 화면이 렌더하는 것과 **같은 문자열**이다 */
+  interpretation: string | null;
+}
+
+/** 내려받기용 — 해석문 전체. 항목 분할은 호출부(`lib/interpretSections`)가 한다 */
+export function exportInterpretations(): InterpretationExportItem[] {
+  return listResults(10000).map((it) => ({
+    id: it.id,
+    name: it.name,
+    birthplace: it.birthplace,
+    date: it.date,
+    time: it.time,
+    gender: it.gender,
+    sajuString: it.sajuString,
+    timeUnknown: it.timeUnknown,
+    interpretation: loadInterpretation(it.id)
+  }));
 }

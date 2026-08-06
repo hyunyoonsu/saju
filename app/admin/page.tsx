@@ -120,15 +120,24 @@ export default function AdminPage() {
                   새로고침
                 </button>
                 <a
-                  href={`/api/admin/export?key=${encodeURIComponent(key)}`}
+                  href={`/api/admin/export?key=${encodeURIComponent(key)}&format=summary`}
+                  className="chip px-3.5 py-2 text-[13px]"
+                >
+                  축약본 JSON
+                </a>
+                <a
+                  href={`/api/admin/export?key=${encodeURIComponent(key)}&format=interpretation`}
                   className="btn-primary px-3.5 py-2 text-[13px]"
                 >
-                  전체 내려받기
+                  해석문 JSON
                 </a>
               </div>
             </div>
             <p className="mt-2 text-[12px] leading-relaxed text-ink-500">
-              내려받기는 축약본과 해석문을 JSON 한 파일로 묶어 줍니다. PC 에 보관하려면 이걸 쓰세요.
+              내려받기는 <b className="font-semibold text-ink-700">두 파일로 나뉩니다</b> —
+              축약본은 계산 지표, 해석문은 화면에 보이는 글 그대로를 아홉 항목으로 나눠
+              담습니다. <b className="font-semibold text-ink-700">내려받기는 과금되지 않습니다</b>
+              (저장된 파일을 읽을 뿐입니다).
             </p>
           </section>
 

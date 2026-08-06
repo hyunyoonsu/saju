@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 
+import { splitSections, type Section } from '@/lib/interpretSections';
+
 /**
  * 해석문을 `### N. 제목` 으로 잘라 1번은 펼쳐 두고 2~9번은 접어 둔다.
  *
@@ -11,45 +13,15 @@ import ReactMarkdown from 'react-markdown';
  *   항목이 모두 길어져서(프롬프트 "출력 구성") 전부 펼쳐 두면 스크롤이 끝나지
  *   않는다. 접혀 있어도 제목이 목차처럼 보이므로 필요한 항목만 골라 열 수 있다.
  *
- * [형식 의존을 여기 한 곳에 가둔다]
+ * [형식 의존은 lib/interpretSections.ts 한 곳에]
  *   프롬프트가 `### N. 제목` 형식을 보장하지만 LLM 출력이라 절대적이지 않다.
- *   그래서 파싱은 이 파일에서만 하고, **자르지 못하면 전문을 그대로 렌더한다.**
- *   화면이 비어 보이는 실패는 만들지 않는다 — 접기가 안 될 뿐 글은 다 보인다.
+ *   파싱은 **관리자 내려받기와 공유**하므로 lib 에 두었다 — 같은 판정이 두 벌
+ *   생기면 화면과 파일이 갈라진다(README 작업규칙 4번).
+ *   **자르지 못하면 전문을 그대로 렌더한다.** 접기가 안 될 뿐 글은 다 보인다.
  *
  * [스트리밍 중에는 쓰지 않는다]
  *   완성된 텍스트만 받는다. 생성 중 화면은 ResultBody 의 배너가 맡는다.
  */
-
-type Section = { no: number; title: string; body: string };
-
-/** `### 1. 총평` 형식의 제목 줄 — 번호와 마침표까지 있어야 항목으로 인정한다 */
-const HEADING = /^###\s+(\d+)\.\s*(.+?)\s*$/;
-
-export function splitSections(md: string): Section[] {
-  const lines = md.split('\n');
-  const out: Section[] = [];
-  let cur: Section | null = null;
-  let buf: string[] = [];
-
-  const flush = () => {
-    if (cur) out.push({ ...cur, body: buf.join('\n').trim() });
-    buf = [];
-  };
-
-  for (const line of lines) {
-    const m = HEADING.exec(line);
-    if (m) {
-      flush();
-      cur = { no: Number(m[1]), title: m[2], body: '' };
-    } else if (cur) {
-      buf.push(line);
-    }
-    // 첫 제목 이전의 머리말은 버린다 — 프롬프트가 그런 글을 쓰지 말라고 지시한다
-  }
-  flush();
-
-  return out;
-}
 
 export function InterpretSections({ text }: { text: string }) {
   const sections = splitSections(text);

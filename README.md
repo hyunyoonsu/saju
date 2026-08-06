@@ -443,7 +443,8 @@ lib/storage.ts      → output/saveResult.js 로 세 폴더에 저장
 | `POST /api/interpret` | `{ id }` → 해석 **SSE 스트리밍**. 끝나면 `interpretation/{id}.md` 에 저장 |
 | `GET /api/result/[id]` | 저장된 축약본 + 해석(있으면). 없는 id 는 404 |
 | `GET /api/admin/results?key=` | 저장된 결과 목록 (최신순). 인증 필요 |
-| `GET /api/admin/export?key=` | 축약본+해석을 JSON 한 파일로 내려받기. 인증 필요 |
+| `GET /api/admin/export?key=&format=summary` | **축약본만** 내려받기(JSON). 기본값. 인증 필요 |
+| `GET /api/admin/export?key=&format=interpretation` | **해석문만** 내려받기(JSON, 항목별). 인증 필요 |
 
 ### 관리자 화면 — `/admin`
 
@@ -456,9 +457,51 @@ lib/storage.ts      → output/saveResult.js 로 세 폴더에 저장
 
 - `?key=...` 로 들어가면 바로 목록, 없으면 화면에서 키를 입력한다
 - 키를 `localStorage` 에 저장하지 않는다 (공용 PC 에서 다음 사람이 열 수 있다)
-- 내려받기는 **축약본 + 해석문**만 담는다. 감사용 원본(`result_original`)은 용량이 몇 배라 제외 —
-  필요하면 `railway ssh` 로 직접 받는다
+- 내려받기 **버튼이 둘**이다 — 축약본(JSON)과 해석문(TXT). 감사용 원본(`result_original`)은
+  용량이 몇 배라 제외한다. 필요하면 `railway ssh` 로 직접 받는다
 - ⚠ 이 화면은 이름·생년월일을 그대로 보여 준다. 화면 공유·스크린샷 주의
+
+#### 왜 한 파일이 아니라 두 파일인가
+
+예전에는 축약본과 해석문을 JSON 하나에 담았다. 그러면 **해석문 전체가 한 문자열에
+통째로 들어가** 어떤 뷰어로 열어도 읽을 수가 없었다. 성격이 다른 두 가지라
+처음부터 나눈다 — 축약본은 **계산 지표**, 해석문은 **사람이 읽는 글**이다.
+
+zip 으로 묶지 않는 것은 예전과 같은 이유다(새 의존성 없이, Windows 에서 바로 열리게).
+그래서 버튼이 둘이고 각각 한 파일을 받는다.
+
+해석문 JSON 은 `### N.` 로 잘라 **항목별 배열**로 담는다.
+
+```json
+{ "id": "...", "name": "홍길동", "sajuString": "庚午 壬午 辛亥 乙未",
+  "sections": [ { "no": 1, "title": "총평", "body": "…" }, … ],
+  "text": null }
+```
+
+- `body` 는 **화면에 보이는 글 그대로**이고 마크다운 표시(`**`)만 걷어냈다.
+  글자는 하나도 바꾸지 않는다 — 화면 원문과 글자 수까지 일치하는지 대조해 확인했다.
+- 항목을 못 자른 건(형식 이탈)은 `sections` 를 비우고 `text` 에 전문을 담는다.
+  **어떤 경우에도 글을 잃지 않는다.**
+
+> ⚠ `Content-Disposition` 헤더 값은 **ByteString(0~255)이라 한글을 직접 넣으면 500 이 난다.**
+> `filename=` 에는 ASCII 이름을 두고 한글은 `filename*=UTF-8''<퍼센트인코딩>` 으로 싣는다
+> (`disposition()` 헬퍼). 최신 브라우저는 `filename*` 을 우선해 한글 이름으로 저장한다.
+
+#### 내려받기는 과금되지 않는다
+
+이 라우트는 `lib/interpretStream` 을 **임포트하지 않는다.** 저장된 `interpretation/{id}.md`
+를 읽어 형식만 바꿀 뿐이라 몇 번을 받아도 0원이다. 형식(축약본/해석문)과도 무관하다.
+
+돈이 드는 곳은 **해석문 파일이 없을 때 결과 페이지를 여는 것** 하나뿐이다
+(위 "중복 과금 방지"). 그래서 **프롬프트를 고쳐도 이미 저장된 해석은 바뀌지 않는다** —
+파일이 있으면 GPT 를 건너뛰기 때문이다. 옛 해석을 새 문체로 바꾸려면
+`interpretation/{id}.md` 를 지우고 다시 열어야 하고, 그때는 건당 비용이 든다.
+
+#### 항목 분할은 `lib/interpretSections.ts` 한 곳에서만
+
+화면(`components/result/InterpretSections.tsx`)과 내려받기가 **같은 함수**를 쓴다.
+두 벌로 두면 화면과 파일이 갈라진다(작업규칙 4번). 노드 API 를 쓰지 않아
+클라이언트에서도 그대로 임포트된다.
 
 `/api/interpret` 의 이벤트: `delta`(조각) · `cached`(저장돼 있던 것) · `done` · `error`.
 첫 조각을 보낸 뒤에는 이미 200 이 나갔으므로 **실패도 본문 이벤트로** 전달한다 —
